@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import LandingNavbar from "@/components/LandingNavbar";
@@ -7,7 +8,6 @@ import ImageCarousel from "@/components/ImageCarousel";
 import Footer from "@/components/Footer";
 import CourseCard from "@/components/CourseCard";
 import { Zap, Users, Award, Smartphone } from "lucide-react";
-import Image from "next/image";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -48,56 +48,40 @@ const features = [
   },
 ];
 
-const popularCourses = [
-  {
-    id: 1,
-    title: "Web Development Fundamentals",
-    instructor: "John Doe",
-    rating: 4.8,
-    students: 1245,
-    price: "$49.99",
-    image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=250&fit=crop",
-    description: "Learn HTML, CSS, and JavaScript from scratch",
-  },
-  {
-    id: 2,
-    title: "Advanced React Patterns",
-    instructor: "Jane Smith",
-    rating: 4.9,
-    students: 892,
-    price: "$79.99",
-    image: "https://images.unsplash.com/photo-1633356122544-f134ef2e541d?w=400&h=250&fit=crop",
-    description: "Master React with advanced patterns and hooks",
-  },
-  {
-    id: 3,
-    title: "Data Science with Python",
-    instructor: "Dr. Kumar",
-    rating: 4.7,
-    students: 2103,
-    price: "$89.99",
-    image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=250&fit=crop",
-    description: "Learn data science, ML, and analytics",
-  },
-  {
-    id: 4,
-    title: "UI/UX Design Masterclass",
-    instructor: "Sarah Johnson",
-    rating: 4.6,
-    students: 567,
-    price: "$59.99",
-    image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=250&fit=crop",
-    description: "Design beautiful and functional user interfaces",
-  },
-];
-
 export default function Home() {
+  const [user, setUser] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadHomeData = async () => {
+      try {
+        const [userRes, coursesRes] = await Promise.all([fetch("/api/auth/me"), fetch("/api/courses")]);
+        const userData = await userRes.json();
+        const coursesData = await coursesRes.json();
+
+        if (userRes.ok && userData.user) {
+          setUser(userData.user);
+        }
+
+        if (coursesRes.ok) {
+          setCourses(coursesData.courses || []);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadHomeData();
+  }, []);
+
+  const featuredCourses = courses.slice(0, 4);
+
   return (
     <main className="min-h-screen bg-white">
-      <LandingNavbar />
+      <LandingNavbar user={user} />
 
-      {/* Hero Section with Carousel */}
-      <section className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 bg-linear-to-br from-indigo-50 via-white to-purple-50">
+      <section className="bg-linear-to-br from-indigo-50 via-white to-purple-50 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -105,8 +89,7 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             className="mb-8 space-y-6"
           >
-            {/* Hero Text */}
-            <div className="text-center space-y-4">
+            <div className="space-y-4 text-center">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -122,7 +105,7 @@ export default function Home() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.4 }}
-                className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight"
+                className="text-4xl font-bold leading-tight text-slate-900 sm:text-5xl lg:text-6xl"
               >
                 Learn, Grow, and
                 <br />
@@ -135,14 +118,24 @@ export default function Home() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.4 }}
-                className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto"
+                className="mx-auto max-w-2xl text-lg text-slate-600 sm:text-xl"
               >
                 Access world-class education with interactive courses, expert instructors, and a supportive community.
               </motion.p>
+
+              {user && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.35, duration: 0.3 }}
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700"
+                >
+                  Signed in as {user.name}
+                </motion.div>
+              )}
             </div>
           </motion.div>
 
-          {/* Image Carousel */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -151,17 +144,13 @@ export default function Home() {
             <ImageCarousel />
           </motion.div>
 
-          {/* CTA Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.4 }}
-            className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4"
+            className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row"
           >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 href="/register"
                 className="rounded-xl bg-linear-to-r from-indigo-600 to-purple-600 px-8 py-4 font-bold text-white shadow-lg transition-all hover:shadow-xl"
@@ -169,10 +158,7 @@ export default function Home() {
                 Start Learning Now
               </Link>
             </motion.div>
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 href="/courses"
                 className="rounded-xl border-2 border-indigo-600 px-8 py-4 font-bold text-indigo-600 transition-all hover:bg-indigo-50"
@@ -180,12 +166,21 @@ export default function Home() {
                 Explore Courses
               </Link>
             </motion.div>
+            {user?.isAdmin && (
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Link
+                  href="/admin/create-course"
+                  className="rounded-xl border-2 border-slate-900 px-8 py-4 font-bold text-slate-900 transition-all hover:bg-slate-900 hover:text-white"
+                >
+                  Create Course
+                </Link>
+              </motion.div>
+            )}
           </motion.div>
         </div>
       </section>
 
-      {/* Popular Courses Section */}
-      <section id="courses" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <section id="courses" className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -194,83 +189,55 @@ export default function Home() {
             transition={{ duration: 0.4 }}
             className="mb-12 text-center"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
-              Popular Courses
-            </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Explore our most popular courses and start your learning journey today.
+            <h2 className="mb-4 text-3xl font-bold text-slate-900 sm:text-4xl">Popular Courses</h2>
+            <p className="mx-auto max-w-2xl text-lg text-slate-600">
+              Explore the latest courses created by the admin and continue to course details and payment.
             </p>
           </motion.div>
 
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            {popularCourses.map((course) => (
-              <motion.div
-                key={course.id}
-                variants={itemVariants}
-                whileHover={{ y: -8 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-lg transition-all duration-300">
-                  {/* Image */}
-                  <div className="relative h-40 overflow-hidden bg-slate-200">
-                    <Image
-                    width={100}
-                    height={100}
-                      src={course.image}
-                      alt={course.title}
-                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
-                    />
-                  </div>
+          {loading ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center text-slate-600"
+            >
+              Loading courses...
+            </motion.div>
+          ) : featuredCourses.length > 0 ? (
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {featuredCourses.map((course) => (
+                <CourseCard key={course._id} course={course} />
+              ))}
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-8 py-12 text-center"
+            >
+              <div className="mb-3 text-4xl">📚</div>
+              <p className="font-medium text-slate-600">No courses created yet</p>
+              <p className="mt-1 text-sm text-slate-500">Admin-created courses will appear here automatically.</p>
+            </motion.div>
+          )}
 
-                  {/* Content */}
-                  <div className="p-4 space-y-3">
-                    <h3 className="font-semibold text-slate-900 line-clamp-2">
-                      {course.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 line-clamp-2">
-                      {course.description}
-                    </p>
-
-                    <div className="space-y-2 pt-2 border-t border-slate-100">
-                      <div className="flex items-center justify-between text-xs text-slate-600">
-                        <span>{course.instructor}</span>
-                        <span className="flex items-center gap-1">
-                          ⭐ {course.rating}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-slate-500">
-                          {course.students} students
-                        </span>
-                        <span className="font-bold text-indigo-600">
-                          {course.price}
-                        </span>
-                      </div>
-                    </div>
-
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="w-full rounded-lg bg-indigo-600 py-2 font-semibold text-white transition-all hover:bg-indigo-700"
-                    >
-                      Enroll Now
-                    </motion.button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
+          {courses.length > 4 && (
+            <div className="mt-6 text-center">
+              <Link href="/courses" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+                View all {courses.length} courses →
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-slate-50">
+      <section id="features" className="bg-slate-50 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -279,10 +246,8 @@ export default function Home() {
             transition={{ duration: 0.4 }}
             className="mb-12 text-center"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
-              Why Choose College LMS?
-            </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+            <h2 className="mb-4 text-3xl font-bold text-slate-900 sm:text-4xl">Why Choose College LMS?</h2>
+            <p className="mx-auto max-w-2xl text-lg text-slate-600">
               Experience the best learning platform with cutting-edge features designed for your success.
             </p>
           </motion.div>
@@ -292,7 +257,7 @@ export default function Home() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
           >
             {features.map((feature, idx) => {
               const IconComponent = feature.icon;
@@ -300,7 +265,7 @@ export default function Home() {
                 <motion.div
                   key={idx}
                   variants={itemVariants}
-                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition-all duration-300"
+                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-md"
                 >
                   <motion.div
                     whileHover={{ scale: 1.1, rotate: 10 }}
@@ -309,12 +274,8 @@ export default function Home() {
                   >
                     <IconComponent size={24} className="text-indigo-600" />
                   </motion.div>
-                  <h3 className="mb-2 text-lg font-semibold text-slate-900">
-                    {feature.title}
-                  </h3>
-                  <p className="text-slate-600">
-                    {feature.description}
-                  </p>
+                  <h3 className="mb-2 text-lg font-semibold text-slate-900">{feature.title}</h3>
+                  <p className="text-slate-600">{feature.description}</p>
                 </motion.div>
               );
             })}
@@ -322,22 +283,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <section className="px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-4xl">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="rounded-2xl bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-12 sm:px-12 sm:py-16 text-center text-white shadow-2xl"
+            className="rounded-2xl bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-12 text-center text-white shadow-2xl sm:px-12 sm:py-16"
           >
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               viewport={{ once: true }}
-              className="text-3xl sm:text-4xl font-bold mb-4"
+              className="mb-4 text-3xl font-bold sm:text-4xl"
             >
               Ready to Transform Your Learning?
             </motion.h2>
@@ -346,14 +306,11 @@ export default function Home() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               viewport={{ once: true }}
-              className="text-lg mb-8 max-w-2xl mx-auto text-indigo-100"
+              className="mx-auto mb-8 max-w-2xl text-lg text-indigo-100"
             >
               Join thousands of students already learning on College LMS. Start your journey today!
             </motion.p>
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 href="/register"
                 className="inline-block rounded-xl bg-white px-8 py-4 font-bold text-indigo-600 shadow-lg transition-all hover:shadow-xl"

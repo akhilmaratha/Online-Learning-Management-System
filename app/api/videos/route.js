@@ -11,7 +11,7 @@ export async function POST(req) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const { title, url, courseId } = await req.json();
+    const { title, url, courseId, publicId = "" } = await req.json();
 
     if (!title || !url || !courseId) {
       return NextResponse.json(
@@ -27,7 +27,7 @@ export async function POST(req) {
       return NextResponse.json({ message: "Course not found." }, { status: 404 });
     }
 
-    const video = await Video.create({ title, url, courseId });
+    const video = await Video.create({ title, url, courseId, publicId });
 
     course.videos.push(video._id);
     await course.save();

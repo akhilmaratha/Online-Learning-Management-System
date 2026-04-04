@@ -25,6 +25,7 @@ export function FormInput({
   required = false,
   error = null,
   minLength = null,
+  ...inputProps
 }) {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -52,6 +53,7 @@ export function FormInput({
           type={type}
           required={required}
           minLength={minLength}
+          {...inputProps}
           value={value}
           onChange={onChange}
           onFocus={() => setIsFocused(true)}
@@ -149,6 +151,80 @@ export function FormTextarea({
       </motion.div>
 
       {/* Error Message */}
+      {error && (
+        <motion.p
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.2 }}
+          className="mt-1 text-xs font-medium text-rose-600"
+        >
+          {error}
+        </motion.p>
+      )}
+    </motion.div>
+  );
+}
+
+/**
+ * FormFileInput - File input with accepted mime types and helper text
+ */
+export function FormFileInput({
+  label,
+  name,
+  accept,
+  onChange,
+  required = false,
+  error = null,
+  helperText = "",
+}) {
+  const [isFocused, setIsFocused] = useState(false);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="w-full"
+    >
+      <label className="mb-2 block text-sm font-semibold text-slate-700">
+        {label}
+        {required && <span className="ml-1 text-rose-600">*</span>}
+      </label>
+
+      <motion.div
+        animate={{
+          borderColor: isFocused ? "#4f46e5" : "#e2e8f0",
+        }}
+        transition={{ duration: 0.2 }}
+        className="relative"
+      >
+        <input
+          name={name}
+          type="file"
+          required={required}
+          accept={accept}
+          onChange={onChange}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          className={`w-full rounded-lg border-2 bg-white px-4 py-2.5 text-sm text-slate-900 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-indigo-700 ${
+            error
+              ? "border-rose-500 bg-rose-50 text-rose-900"
+              : "border-slate-300 hover:border-slate-400"
+          }`}
+        />
+
+        {isFocused && (
+          <motion.div
+            layoutId={`focus-ring-file-${name}`}
+            className="absolute inset-0 -z-10 rounded-lg bg-indigo-600/5 blur-sm"
+            transition={{ duration: 0.2 }}
+          />
+        )}
+      </motion.div>
+
+      {helperText && !error && <p className="mt-1 text-xs text-slate-500">{helperText}</p>}
+
       {error && (
         <motion.p
           initial={{ opacity: 0, y: -4 }}

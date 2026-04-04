@@ -5,12 +5,13 @@ import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import PageTransition from "@/components/PageTransition";
-import { FormInput, FormSelect, FormButton } from "@/components/FormComponents";
+import { FormInput, FormSelect, FormButton, FormFileInput } from "@/components/FormComponents";
 import { staggerContainerVariants, staggerItemVariants, staggerItemTransition } from "@/lib/animations";
 
 export default function UploadVideoPage() {
   const [courses, setCourses] = useState([]);
   const [formData, setFormData] = useState({ title: "", url: "", courseId: "" });
+  const [videoFile, setVideoFile] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -36,6 +37,34 @@ export default function UploadVideoPage() {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const handleVideoFileChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setVideoFile(file);
+  };
+
+  const uploadVideoFile = async () => {
+    if (!videoFile) return { url: "", publicId: "" };
+
+    const uploadPayload = new FormData();
+    uploadPayload.append("file", videoFile);
+    uploadPayload.append("mediaType", "video");
+
+    const uploadRes = await fetch("/api/upload", {
+      method: "POST",
+      body: uploadPayload,
+    });
+
+    const uploadData = await uploadRes.json();
+    if (!uploadRes.ok) {
+      throw new Error(uploadData.message || "Failed to upload video file.");
+    }
+
+    return {
+      url: uploadData.media?.url || "",
+      publicId: uploadData.media?.publicId || "",
+    };
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -43,10 +72,25 @@ export default function UploadVideoPage() {
     setMessage("");
 
     try {
+      const useCloudinaryUpload = Boolean(videoFile);
+      if (!useCloudinaryUpload && !formData.url) {
+        setError("Upload a video file or provide a video URL.");
+        setSubmitting(false);
+        return;
+      }
+
+      const uploadedVideo = await uploadVideoFile();
+      const finalUrl = uploadedVideo.url || formData.url;
+
       const response = await fetch("/api/videos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          title: formData.title,
+          courseId: formData.courseId,
+          url: finalUrl,
+          publicId: uploadedVideo.publicId,
+        }),
       });
 
       const data = await response.json();
@@ -55,6 +99,7 @@ export default function UploadVideoPage() {
       } else {
         setMessage("✅ Video added to course successfully!");
         setFormData({ title: "", url: "", courseId: "" });
+        setVideoFile(null);
         setTimeout(() => setMessage(""), 3000);
       }
     } catch {
@@ -133,15 +178,29 @@ export default function UploadVideoPage() {
                     initial="initial"
                     animate="animate"
                   >
+                    <FormFileInput
+                      label="Video File"
+                      name="videoFile"
+                      accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                      onChange={handleVideoFileChange}
+                      helperText="Upload to Cloudinary (max 200MB). Leave empty to use direct URL below."
+                    />
+                  </motion.div>
+
+                  <motion.div
+                    variants={staggerContainerVariants}
+                    initial="initial"
+                    animate="animate"
+                  >
                     <FormInput
-                      label="Video URL"
+                      label="Video URL (Optional if file uploaded)"
                       name="url"
                       type="url"
                       placeholder="https://example.com/video.mp4"
                       value={formData.url}
                       onChange={handleChange}
-                      required
-                      error={error && !formData.url ? "Video URL is required" : null}
+                      required={!videoFile}
+                      error={error && !videoFile && !formData.url ? "Video URL is required" : null}
                     />
                   </motion.div>
 
@@ -191,7 +250,7 @@ export default function UploadVideoPage() {
                   >
                     <FormButton
                       isLoading={submitting}
-                      disabled={submitting || !formData.title || !formData.url || !formData.courseId || loadingCourses}
+                      disabled={submitting || !formData.title || !formData.courseId || loadingCourses || (!videoFile && !formData.url)}
                     >
                       {submitting ? "Adding video..." : "Add Video"}
                     </FormButton>

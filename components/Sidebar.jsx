@@ -14,6 +14,7 @@ const adminItems = [
   { label: "Admin Home", href: "/admin" },
   { label: "Create Course", href: "/admin/create-course" },
   { label: "Upload Video", href: "/admin/upload-video" },
+  { label: "Create Quiz", href: "/admin/create-quiz" },
   { label: "Manage Courses", href: "/admin/manage-courses" },
 ];
 

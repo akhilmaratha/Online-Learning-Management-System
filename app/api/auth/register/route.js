@@ -37,6 +37,8 @@ export async function POST(req) {
       name: user.name,
     });
 
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
     const response = NextResponse.json(
       {
         message: "Registered successfully.",
@@ -56,6 +58,7 @@ export async function POST(req) {
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
+      expires: expiresAt,
     });
 
     return response;

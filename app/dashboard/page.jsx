@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import CourseCard from "@/components/CourseCard";
 import PageTransition from "@/components/PageTransition";
-import { LoadingPage, StatsCardSkeleton, CardSkeleton } from "@/components/LoadingStates";
+import { LoadingPage } from "@/components/LoadingStates";
 import { staggerContainerVariants, staggerItemVariants, staggerItemTransition } from "@/lib/animations";
 
 export default function DashboardPage() {
@@ -17,11 +17,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [userRes, courseRes] = await Promise.all([
-          fetch("/api/auth/me"),
-          fetch("/api/courses"),
-        ]);
-
+        const [userRes, courseRes] = await Promise.all([fetch("/api/auth/me"), fetch("/api/courses")]);
         const userData = await userRes.json();
         const courseData = await courseRes.json();
 
@@ -50,8 +46,13 @@ export default function DashboardPage() {
   }
 
   const totalVideos = courses.reduce((sum, course) => sum + (course.videos?.length || 0), 0);
+  const purchasedCourseIds = new Set((user?.purchasedCourses || []).map((courseId) => String(courseId)));
+  const purchasedCourses = courses.filter((course) => purchasedCourseIds.has(String(course._id)));
+  const lockedCourses = courses.filter((course) => !purchasedCourseIds.has(String(course._id)));
+
   const statCards = [
     { label: "Total Courses", value: courses.length, icon: "📚" },
+    { label: "Purchased", value: purchasedCourses.length, icon: "✅" },
     { label: "Videos Available", value: totalVideos, icon: "🎬" },
     { label: "Your Role", value: user?.isAdmin ? "Admin" : "Student", icon: user?.isAdmin ? "⚙️" : "👤" },
   ];
@@ -64,21 +65,9 @@ export default function DashboardPage() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <PageTransition>
-            <motion.div
-              variants={staggerContainerVariants}
-              initial="initial"
-              animate="animate"
-            >
-              {/* Welcome Section */}
-              <motion.div
-                variants={staggerItemVariants}
-                transition={staggerItemTransition}
-                className="mb-8"
-              >
-                <motion.h1
-                  whileHover={{ x: 4 }}
-                  className="text-3xl font-bold text-slate-900 sm:text-4xl"
-                >
+            <motion.div variants={staggerContainerVariants} initial="initial" animate="animate">
+              <motion.div variants={staggerItemVariants} transition={staggerItemTransition} className="mb-8">
+                <motion.h1 whileHover={{ x: 4 }} className="text-3xl font-bold text-slate-900 sm:text-4xl">
                   Welcome, {user?.name || "Student"}! 👋
                 </motion.h1>
                 <motion.p
@@ -90,12 +79,11 @@ export default function DashboardPage() {
                 </motion.p>
               </motion.div>
 
-              {/* Stats Cards */}
               <motion.section
                 variants={staggerContainerVariants}
                 initial="initial"
                 animate="animate"
-                className="mb-8 grid gap-4 sm:grid-cols-3"
+                className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
               >
                 {statCards.map((stat, idx) => (
                   <motion.div
@@ -103,58 +91,38 @@ export default function DashboardPage() {
                     variants={staggerItemVariants}
                     transition={{ ...staggerItemTransition, delay: idx * 0.05 }}
                     whileHover={{ y: -2 }}
-                    className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                    className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-md"
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                          {stat.label}
-                        </p>
-                        <motion.p
-                          whileHover={{ scale: 1.05 }}
-                          className="mt-2 text-3xl font-bold text-slate-900"
-                        >
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{stat.label}</p>
+                        <motion.p whileHover={{ scale: 1.05 }} className="mt-2 text-3xl font-bold text-slate-900">
                           {stat.value}
                         </motion.p>
                       </div>
-                      <div className="text-3xl opacity-30 group-hover:opacity-50 transition-opacity">{stat.icon}</div>
+                      <div className="text-3xl opacity-30 transition-opacity group-hover:opacity-50">{stat.icon}</div>
                     </div>
                   </motion.div>
                 ))}
               </motion.section>
 
-              {/* Continue Learning Section */}
-              <motion.section
-                variants={staggerItemVariants}
-                transition={staggerItemTransition}
-              >
+              <motion.section variants={staggerItemVariants} transition={staggerItemTransition} className="mb-8">
                 <div className="mb-6 flex items-center justify-between">
-                  <motion.h2
-                    whileHover={{ x: 4 }}
-                    className="text-xl font-bold text-slate-900 sm:text-2xl"
-                  >
-                    Continue Learning
+                  <motion.h2 whileHover={{ x: 4 }} className="text-xl font-bold text-slate-900 sm:text-2xl">
+                    My Courses
                   </motion.h2>
-                  {courses.length > 6 && (
-                    <motion.a
-                      whileHover={{ x: 4 }}
-                      href="/courses"
-                      className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"
-                    >
-                      View All →
-                    </motion.a>
-                  )}
+                  <span className="text-sm font-semibold text-slate-500">{purchasedCourses.length} owned</span>
                 </div>
 
-                {courses.length === 0 ? (
+                {purchasedCourses.length === 0 ? (
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-8 py-12 text-center"
+                    className="rounded-xl border border-slate-200 bg-white px-8 py-10 text-center shadow-sm"
                   >
-                    <div className="text-4xl mb-3">📚</div>
-                    <p className="text-slate-600 font-medium">No courses available yet</p>
-                    <p className="text-sm text-slate-500 mt-1">Check back soon for new content</p>
+                    <div className="mb-3 text-4xl">🔒</div>
+                    <p className="font-medium text-slate-700">You have not purchased any course yet</p>
+                    <p className="mt-1 text-sm text-slate-500">Buy a course to unlock lessons and track it here.</p>
                   </motion.div>
                 ) : (
                   <motion.div
@@ -163,7 +131,47 @@ export default function DashboardPage() {
                     animate="animate"
                     className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
                   >
-                    {courses.slice(0, 6).map((course) => (
+                    {purchasedCourses.map((course) => (
+                      <CourseCard key={course._id} course={course} />
+                    ))}
+                  </motion.div>
+                )}
+              </motion.section>
+
+              <motion.section variants={staggerItemVariants} transition={staggerItemTransition} className="mb-8">
+                <div className="mb-6 flex items-center justify-between">
+                  <motion.h2 whileHover={{ x: 4 }} className="text-xl font-bold text-slate-900 sm:text-2xl">
+                    Locked Courses
+                  </motion.h2>
+                  {lockedCourses.length > 0 && (
+                    <motion.a
+                      whileHover={{ x: 4 }}
+                      href="/courses"
+                      className="text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
+                    >
+                      Browse Courses →
+                    </motion.a>
+                  )}
+                </div>
+
+                {lockedCourses.length === 0 ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-8 py-12 text-center"
+                  >
+                    <div className="mb-3 text-4xl">🎉</div>
+                    <p className="font-medium text-slate-600">No locked courses right now</p>
+                    <p className="mt-1 text-sm text-slate-500">You own all visible courses.</p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    variants={staggerContainerVariants}
+                    initial="initial"
+                    animate="animate"
+                    className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                  >
+                    {lockedCourses.slice(0, 3).map((course) => (
                       <CourseCard key={course._id} course={course} />
                     ))}
                   </motion.div>

@@ -2,18 +2,57 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import PageTransition from "@/components/PageTransition";
-import { FormInput, FormTextarea, FormButton } from "@/components/FormComponents";
+import { FormInput, FormTextarea, FormButton, FormFileInput } from "@/components/FormComponents";
 import { staggerContainerVariants, staggerItemVariants, staggerItemTransition } from "@/lib/animations";
 
 export default function CreateCoursePage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [thumbnailFile, setThumbnailFile] = useState(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState("");
+
+  const handleThumbnailChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setThumbnailFile(file);
+
+    if (!file) {
+      setThumbnailPreview("");
+      return;
+    }
+
+    setThumbnailPreview(URL.createObjectURL(file));
+  };
+
+  const uploadThumbnail = async () => {
+    if (!thumbnailFile) return { thumbnailUrl: "", thumbnailPublicId: "" };
+
+    const uploadPayload = new FormData();
+    uploadPayload.append("file", thumbnailFile);
+    uploadPayload.append("mediaType", "image");
+
+    const uploadRes = await fetch("/api/upload", {
+      method: "POST",
+      body: uploadPayload,
+    });
+
+    const uploadData = await uploadRes.json();
+    if (!uploadRes.ok) {
+      throw new Error(uploadData.message || "Failed to upload image.");
+    }
+
+    return {
+      thumbnailUrl: uploadData.media?.url || "",
+      thumbnailPublicId: uploadData.media?.publicId || "",
+    };
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,10 +61,18 @@ export default function CreateCoursePage() {
     setMessage("");
 
     try {
+      const thumbnail = await uploadThumbnail();
+
       const response = await fetch("/api/courses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description }),
+        body: JSON.stringify({
+          title,
+          description,
+          price,
+          thumbnailUrl: thumbnail.thumbnailUrl,
+          thumbnailPublicId: thumbnail.thumbnailPublicId,
+        }),
       });
 
       const data = await response.json();
@@ -36,6 +83,9 @@ export default function CreateCoursePage() {
         setMessage("✅ Course created successfully!");
         setTitle("");
         setDescription("");
+        setPrice("");
+        setThumbnailFile(null);
+        setThumbnailPreview("");
         setTimeout(() => setMessage(""), 3000);
       }
     } catch {
@@ -109,6 +159,56 @@ export default function CreateCoursePage() {
                     initial="initial"
                     animate="animate"
                   >
+                    <FormFileInput
+                      label="Course Thumbnail"
+                      name="thumbnail"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={handleThumbnailChange}
+                      helperText="Optional. JPG, PNG, WebP, or GIF up to 5MB."
+                    />
+                  </motion.div>
+
+                  {thumbnailPreview && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="relative h-48 overflow-hidden rounded-lg border border-slate-200"
+                    >
+                      <Image
+                        src={thumbnailPreview}
+                        alt="Thumbnail preview"
+                        fill
+                        unoptimized
+                        sizes="(max-width: 1024px) 100vw, 672px"
+                        className="object-cover"
+                      />
+                    </motion.div>
+                  )}
+
+                  <motion.div
+                    variants={staggerContainerVariants}
+                    initial="initial"
+                    animate="animate"
+                  >
+                    <FormInput
+                      label="Course Price (INR)"
+                      name="price"
+                      type="number"
+                      placeholder="e.g., 1999"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      required
+                      min={1}
+                      step="1"
+                      error={error && !price ? "Course price is required" : null}
+                    />
+                  </motion.div>
+
+                  <motion.div
+                    variants={staggerContainerVariants}
+                    initial="initial"
+                    animate="animate"
+                  >
                     <FormTextarea
                       label="Course Description"
                       name="description"
@@ -148,7 +248,7 @@ export default function CreateCoursePage() {
                     variants={staggerItemVariants}
                     transition={staggerItemTransition}
                   >
-                    <FormButton isLoading={submitting} disabled={submitting || !title || !description}>
+                    <FormButton isLoading={submitting} disabled={submitting || !title || !description || !price}>
                       {submitting ? "Creating course..." : "Create Course"}
                     </FormButton>
                   </motion.div>
@@ -163,7 +263,7 @@ export default function CreateCoursePage() {
               >
                 <p className="text-sm text-blue-800">
                   <span className="font-semibold">💡 Tip:</span> After creating a course, you can add videos to it
-                  using the "Upload Video" tool in the admin panel.
+                  using the &quot;Upload Video&quot; tool in the admin panel.
                 </p>
               </motion.div>
             </motion.div>

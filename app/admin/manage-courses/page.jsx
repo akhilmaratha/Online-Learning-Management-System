@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
@@ -141,19 +142,31 @@ export default function ManageCoursesPage() {
                           </div>
 
                           {/* Actions */}
-                          <motion.button
-                            onClick={() => handleDelete(course._id)}
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            disabled={deletingId === course._id}
-                            className={`shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                              deletingId === course._id
-                                ? "bg-rose-200 text-rose-800 cursor-not-allowed"
-                                : "bg-rose-600 text-white hover:bg-rose-700 hover:shadow-md"
-                            }`}
-                          >
-                            {deletingId === course._id ? "Deleting..." : "Delete"}
-                          </motion.button>
+                          <div className="flex shrink-0 gap-2">
+                            <Link href={`/admin/edit-course/${course._id}`}>
+                              <motion.span
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
+                                className="inline-flex rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-indigo-700 hover:shadow-md"
+                              >
+                                Edit
+                              </motion.span>
+                            </Link>
+
+                            <motion.button
+                              onClick={() => handleDelete(course._id)}
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
+                              disabled={deletingId === course._id}
+                              className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                                deletingId === course._id
+                                  ? "cursor-not-allowed bg-rose-200 text-rose-800"
+                                  : "bg-rose-600 text-white hover:bg-rose-700 hover:shadow-md"
+                              }`}
+                            >
+                              {deletingId === course._id ? "Deleting..." : "Delete"}
+                            </motion.button>
+                          </div>
                         </div>
                       </motion.div>
                     ))}

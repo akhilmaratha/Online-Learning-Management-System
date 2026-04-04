@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
@@ -16,8 +17,15 @@ const linkVariants = {
   hover: { scale: 1.05, color: "#4f46e5" },
 };
 
-export default function LandingNavbar() {
+export default function LandingNavbar({ user }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.refresh();
+    router.push("/");
+  };
 
   const navLinks = [
     { label: "Courses", href: "#courses" },
@@ -61,29 +69,43 @@ export default function LandingNavbar() {
         </div>
 
         {/* Auth Buttons */}
-        <div className="hidden items-center gap-4 sm:flex">
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <Link
-              href="/login"
-              className="rounded-lg border-2 border-slate-300 px-6 py-2 font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
-            >
-              Sign In
-            </Link>
-          </motion.div>
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <Link
-              href="/register"
-              className="rounded-lg bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-2 font-semibold text-white shadow-lg transition-all hover:shadow-xl"
-            >
-              Get Started
-            </Link>
-          </motion.div>
+        <div className="hidden items-center gap-3 sm:flex">
+          {user ? (
+            <>
+              <div className="hidden text-right lg:block">
+                <p className="text-sm font-semibold text-slate-900">{user.name}</p>
+                <p className="text-xs text-slate-500">{user.isAdmin ? "Admin" : "Student"}</p>
+              </div>
+              <Link
+                href="/dashboard"
+                className="rounded-lg border-2 border-slate-300 px-5 py-2 font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+              >
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-lg bg-slate-900 px-5 py-2 font-semibold text-white transition-all hover:bg-slate-800"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg border-2 border-slate-300 px-6 py-2 font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-2 font-semibold text-white shadow-lg transition-all hover:shadow-xl"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -119,18 +141,39 @@ export default function LandingNavbar() {
             </motion.a>
           ))}
           <div className="border-t border-slate-200 my-4 pt-4 space-y-2">
-            <Link
-              href="/login"
-              className="block rounded-lg border-2 border-slate-300 px-4 py-2 text-center font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register"
-              className="block rounded-lg bg-linear-to-r from-indigo-600 to-purple-600 px-4 py-2 text-center font-semibold text-white"
-            >
-              Get Started
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-lg border-2 border-slate-300 px-4 py-2 text-center font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="block w-full rounded-lg bg-slate-900 px-4 py-2 text-center font-semibold text-white"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="block rounded-lg border-2 border-slate-300 px-4 py-2 text-center font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="block rounded-lg bg-linear-to-r from-indigo-600 to-purple-600 px-4 py-2 text-center font-semibold text-white"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </motion.div>

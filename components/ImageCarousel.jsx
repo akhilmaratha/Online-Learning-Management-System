@@ -72,14 +72,16 @@ export default function ImageCarousel() {
           className="absolute inset-0"
         >
           <Image
-          width={100}
-          height={100}
+            fill
+            sizes="100vw"
+           
             src={carouselImages[current].src}
             alt={carouselImages[current].title}
-            className="w-full h-full object-cover"
+            className="object-cover"
+            style={{ objectPosition: "center" }}
           />
           {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/20 to-transparent" />
+          {/* <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/20 to-transparent" /> */}
 
           {/* Text Content */}
           <motion.div

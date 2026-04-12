@@ -51,7 +51,7 @@ export default function LoginPage() {
           variants={staggerContainerVariants}
           initial="initial"
           animate="animate"
-          className="w-full max-w-md"
+          className="w-md"
         >
           {/* Card Container */}
           <motion.div
@@ -165,7 +165,6 @@ export default function LoginPage() {
             transition={{ delay: 0.4 }}
             className="mt-8 text-center text-xs text-slate-500"
           >
-            <p>Demo credentials: test@example.com / password</p>
           </motion.div>
         </motion.div>
       </PageTransition>

@@ -51,7 +51,7 @@ export default function RegisterPage() {
           variants={staggerContainerVariants}
           initial="initial"
           animate="animate"
-          className="w-full max-w-md"
+          className="w-md"
         >
           {/* Card Container */}
           <motion.div

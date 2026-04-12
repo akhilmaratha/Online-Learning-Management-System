@@ -1,45 +1,43 @@
 # College LMS
 
-A full-stack Learning Management System built with Next.js App Router, MongoDB, JWT auth, Cloudinary media upload, and Razorpay payments.
+College LMS is a full-stack learning management system built with Next.js App Router, MongoDB, JWT auth, Cloudinary uploads, Razorpay payments, progress tracking, and quizzes.
 
-## Core Features
+## What This Project Does
 
-- User registration and login with HTTP-only cookie session
-- Admin-only course creation and video upload
-- Cloudinary image/video upload to `college-lms` folder
-- Dynamic course detail pages using slug routes
-- Paid course model with Razorpay checkout
-- Purchase persistence (`purchasedCourses`) and server-side content gating
-- Dashboard with purchased vs locked courses
+- Public landing page with featured courses and marketing carousel.
+- Email/password registration and login with HTTP-only cookie sessions.
+- Student dashboard for purchased courses and progress tracking.
+- Public course pages with server-side access gating for paid content.
+- Razorpay checkout flow for purchasing courses.
+- Admin workspace for creating, editing, and managing courses.
+- Media upload flow for thumbnails and course videos through Cloudinary.
+- Quiz creation, quiz attempts, and attempt history.
 
 ## Tech Stack
 
-- Next.js 16 (App Router)
+- Next.js 16 App Router
 - React 19
 - MongoDB + Mongoose
-- JWT + cookies (auth)
-- Cloudinary (media storage)
-- Razorpay (payments)
-- Tailwind CSS 4 + Framer Motion
+- JWT with HTTP-only cookies
+- Cloudinary for image and video storage
+- Razorpay for payments
+- Tailwind CSS 4
+- Framer Motion for animations
 
 ## Project Structure
 
 ```text
 .
-|-- .env.local
-|-- .gitignore
 |-- AGENTS.md
 |-- CLAUDE.md
 |-- eslint.config.mjs
 |-- jsconfig.json
 |-- middleware.js
 |-- next.config.mjs
-|-- package-lock.json
 |-- package.json
 |-- postcss.config.mjs
 |-- README.md
 |-- app
-|   |-- favicon.ico
 |   |-- globals.css
 |   |-- layout.js
 |   |-- page.js
@@ -47,6 +45,11 @@ A full-stack Learning Management System built with Next.js App Router, MongoDB, 
 |   |   |-- page.jsx
 |   |   |-- create-course
 |   |   |   `-- page.jsx
+|   |   |-- create-quiz
+|   |   |   `-- page.jsx
+|   |   |-- edit-course
+|   |   |   `-- [id]
+|   |   |       `-- page.jsx
 |   |   |-- manage-courses
 |   |   |   `-- page.jsx
 |   |   `-- upload-video
@@ -70,6 +73,16 @@ A full-stack Learning Management System built with Next.js App Router, MongoDB, 
 |   |   |   |   `-- route.js
 |   |   |   `-- verify
 |   |   |       `-- route.js
+|   |   |-- progress
+|   |   |   `-- route.js
+|   |   |-- quiz
+|   |   |   |-- route.js
+|   |   |   `-- [quizId]
+|   |   |       |-- route.js
+|   |   |       |-- attempts
+|   |   |       |   `-- route.js
+|   |   |       `-- submit
+|   |   |           `-- route.js
 |   |   |-- upload
 |   |   |   `-- route.js
 |   |   `-- videos
@@ -78,8 +91,11 @@ A full-stack Learning Management System built with Next.js App Router, MongoDB, 
 |   |   |-- page.jsx
 |   |   `-- [slug]
 |   |       |-- page.jsx
-|   |       `-- payment
-|   |           `-- page.jsx
+|   |       |-- payment
+|   |       |   `-- page.jsx
+|   |       `-- quiz
+|   |           `-- [quizId]
+|   |               `-- page.jsx
 |   |-- dashboard
 |   |   `-- page.jsx
 |   |-- login
@@ -95,6 +111,8 @@ A full-stack Learning Management System built with Next.js App Router, MongoDB, 
 |   |-- LoadingStates.jsx
 |   |-- Navbar.jsx
 |   |-- PageTransition.jsx
+|   |-- ProgressBar.jsx
+|   |-- QuizInterface.jsx
 |   |-- Sidebar.jsx
 |   `-- VideoPlayer.jsx
 |-- lib
@@ -106,174 +124,138 @@ A full-stack Learning Management System built with Next.js App Router, MongoDB, 
 |   `-- razorpay.js
 |-- models
 |   |-- Course.js
+|   |-- Progress.js
+|   |-- Quiz.js
+|   |-- QuizAttempt.js
 |   |-- User.js
 |   `-- Video.js
 `-- public
-		|-- file.svg
-		|-- globe.svg
-		|-- next.svg
-		|-- vercel.svg
-		`-- window.svg
 ```
+
+## How The App Works
+
+### 1. Landing page
+
+- `app/page.js` fetches the current user from `/api/auth/me`.
+- It also fetches course data from `/api/courses`.
+- The landing page shows Sign In / Get Started when the user is logged out, and a signed-in banner when the user is authenticated.
+
+### 2. Authentication
+
+- `POST /api/auth/register` creates a user and sets the `token` cookie.
+- `POST /api/auth/login` validates credentials and sets the same cookie.
+- `GET /api/auth/me` returns the current session user.
+- `POST /api/auth/logout` clears the cookie.
+
+### 3. Route protection
+
+- `middleware.js` blocks unauthenticated access to `/dashboard/*`.
+- `middleware.js` blocks non-admin users from `/admin/*`.
+- The dashboard and admin pages rely on the cookie-based session, not local storage.
+
+### 4. Course browsing and access control
+
+- `GET /api/courses` returns all available courses.
+- `GET /api/courses/[slug]` returns course metadata for everyone.
+- The same route only returns video content when the current user is an admin or has purchased the course.
+- Public course pages use the slug route, not an ID route.
+
+### 5. Payments
+
+- A student opens the course payment page at `/courses/[slug]/payment`.
+- `POST /api/payments/order` creates a Razorpay order on the server.
+- The client opens Razorpay checkout with the returned order payload.
+- `POST /api/payments/verify` checks the Razorpay signature.
+- On success, the course is added to the user's `purchasedCourses` list.
+
+### 6. Progress tracking
+
+- `POST /api/progress` records completed videos for an authenticated user.
+- `GET /api/progress?courseId=...` returns completion counts and percentages.
+- The dashboard uses this data to show course progress.
+
+### 7. Quiz flow
+
+- Admins create quizzes from `/admin/create-quiz`.
+- `POST /api/quiz` saves quiz metadata and questions.
+- `GET /api/quiz?courseId=...` lists published quizzes for a course.
+- `GET /api/quiz/[quizId]` returns quiz data for the quiz page.
+- `POST /api/quiz/[quizId]/submit` records a quiz attempt.
+- `GET /api/quiz/[quizId]/attempts` returns the user's past attempts and best attempt.
+
+### 8. Media uploads
+
+- `POST /api/upload` uploads images or videos to Cloudinary.
+- Admin course creation and video creation use the returned `url` and `publicId` values.
+- The Cloudinary folder used by the app is `college-lms`.
 
 ## Environment Variables
 
-Create `.env.local` and add:
+Create a `.env.local` file in the project root and add the values below.
 
 ```env
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+MONGODB_URI=mongodb://127.0.0.1:27017/college-lms
+JWT_SECRET=replace-with-a-long-random-secret
 
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-cloudinary-api-key
+CLOUDINARY_API_SECRET=your-cloudinary-api-secret
 
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-NEXT_PUBLIC_RAZORPAY_KEY_ID=your_razorpay_key_id
+RAZORPAY_KEY_ID=rzp_test_or_live_key_id
+RAZORPAY_KEY_SECRET=your-razorpay-key-secret
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_or_live_key_id
 ```
 
-## API Reference
+### Variable Details
 
-### Auth APIs
+- `MONGODB_URI` is required by `lib/db.js`.
+- `JWT_SECRET` is used to sign and verify auth tokens.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` are required by `lib/cloudinary.js`.
+- `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are required by `lib/razorpay.js`.
+- `NEXT_PUBLIC_RAZORPAY_KEY_ID` is the only Razorpay key exposed to the browser for checkout.
 
-#### `POST /api/auth/register`
-- Access: Public
-- Body:
+## API Overview
 
-```json
-{
-	"name": "string",
-	"email": "string",
-	"password": "string"
-}
-```
+### Auth
 
-- Response: Creates user, sets `token` cookie, returns user data
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
 
-#### `POST /api/auth/login`
-- Access: Public
-- Body:
+### Courses
 
-```json
-{
-	"email": "string",
-	"password": "string"
-}
-```
+- `GET /api/courses`
+- `POST /api/courses`
+- `PUT /api/courses?id=<courseId>`
+- `DELETE /api/courses?id=<courseId>`
+- `GET /api/courses/[slug]`
 
-- Response: Validates user, sets `token` cookie, returns user data
+### Videos
 
-#### `POST /api/auth/logout`
-- Access: Logged-in user
-- Body: None
-- Response: Clears `token` cookie
+- `POST /api/videos`
 
-#### `GET /api/auth/me`
-- Access: Logged-in user
-- Body: None
-- Response: Current user profile including `purchasedCourses`
+### Upload
 
-### Course APIs
+- `POST /api/upload`
 
-#### `GET /api/courses`
-- Access: Public
-- Body: None
-- Response: List of all courses
+### Payments
 
-#### `POST /api/courses`
-- Access: Admin only
-- Body:
+- `POST /api/payments/order`
+- `POST /api/payments/verify`
 
-```json
-{
-	"title": "string",
-	"description": "string",
-	"price": 499,
-	"thumbnailUrl": "string",
-	"thumbnailPublicId": "string"
-}
-```
+### Progress
 
-- Response: Creates course with unique slug
+- `GET /api/progress?courseId=<courseId>`
+- `POST /api/progress`
 
-#### `DELETE /api/courses?id=<courseId>`
-- Access: Admin only
-- Body: None
-- Response: Deletes a course by id
+### Quiz
 
-#### `GET /api/courses/[slug]`
-- Access: Public (content gated by purchase)
-- Body: None
-- Response:
-	- Course metadata always visible
-	- `videos` only returned for admin/purchased users
-	- `canAccess` boolean included
-
-### Video APIs
-
-#### `POST /api/videos`
-- Access: Admin only
-- Body:
-
-```json
-{
-	"title": "string",
-	"url": "string",
-	"courseId": "string",
-	"publicId": "string"
-}
-```
-
-- Response: Creates video and links it to course
-
-### Upload APIs
-
-#### `POST /api/upload`
-- Access: Admin only
-- Content-Type: `multipart/form-data`
-- Fields:
-	- `file`: File object
-	- `mediaType`: `image` or `video`
-- Validation:
-	- Images: jpeg/png/webp/gif up to 5 MB
-	- Videos: mp4/webm/ogg/mov up to 200 MB
-- Response: Cloudinary media URL + public id
-
-### Payment APIs
-
-#### `POST /api/payments/order`
-- Access: Logged-in user
-- Body:
-
-```json
-{
-	"slug": "course-slug"
-}
-```
-
-- Response: Razorpay order object + course snapshot + key id
-
-#### `POST /api/payments/verify`
-- Access: Logged-in user
-- Body:
-
-```json
-{
-	"slug": "course-slug",
-	"razorpayOrderId": "string",
-	"razorpayPaymentId": "string",
-	"razorpaySignature": "string"
-}
-```
-
-- Response: Verifies signature and adds course to user `purchasedCourses`
-
-## Route Protection
-
-- `middleware.js` guards:
-	- `/dashboard/*` requires login
-	- `/admin/*` requires admin role
+- `GET /api/quiz?courseId=<courseId>`
+- `POST /api/quiz`
+- `GET /api/quiz/[quizId]`
+- `POST /api/quiz/[quizId]/submit`
+- `GET /api/quiz/[quizId]/attempts`
 
 ## Local Setup
 
@@ -282,4 +264,10 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Then open `http://localhost:3000`.
+
+## Notes
+
+- The app is built around App Router route handlers under `app/api`.
+- Course access is controlled on the server, not only in the UI.
+- Admin and student pages should always rely on `/api/auth/me` for the current session state.

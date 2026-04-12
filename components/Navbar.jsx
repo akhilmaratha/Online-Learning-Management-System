@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -14,10 +15,41 @@ const links = [
 export default function Navbar({ user }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [currentUser, setCurrentUser] = useState(user);
+  const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    setCurrentUser(user);
+  }, [user]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timeout = setTimeout(() => setToastMessage(""), 2500);
+    return () => clearTimeout(timeout);
+  }, [toastMessage]);
+
+  const showToast = (message) => {
+    setToastMessage(message);
+  };
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+
+    if (!response.ok) {
+      showToast("Logout failed. Please try again.");
+      return;
+    }
+
+    setCurrentUser(null);
+    showToast("Logout successful.");
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("auth-changed"));
+    }
+
+    setTimeout(() => {
+      router.push("/login");
+    }, 800);
   };
 
   return (
@@ -80,7 +112,7 @@ export default function Navbar({ user }) {
             transition={{ delay: 0.1 }}
             className="hidden text-sm text-slate-600 sm:block"
           >
-            <span className="font-medium">{user?.name || "Student"}</span>
+            <span className="font-medium">{currentUser?.name || "Student"}</span>
           </motion.div>
           <motion.button
             variants={buttonVariants}
@@ -94,6 +126,17 @@ export default function Navbar({ user }) {
           </motion.button>
         </div>
       </nav>
+
+      {toastMessage && (
+        <motion.div
+          initial={{ opacity: 0, y: -10, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -10, scale: 0.98 }}
+          className="fixed right-4 top-4 z-60 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 shadow-lg"
+        >
+          {toastMessage}
+        </motion.div>
+      )}
     </motion.header>
   );
 }

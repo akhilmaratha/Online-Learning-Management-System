@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -17,14 +17,44 @@ const linkVariants = {
   hover: { scale: 1.05, color: "#4f46e5" },
 };
 
-export default function LandingNavbar({ user }) {
+export default function LandingNavbar({ user, onLogout }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(user);
+  const [toastMessage, setToastMessage] = useState("");
   const router = useRouter();
 
+  useEffect(() => {
+    setCurrentUser(user);
+  }, [user]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timeout = setTimeout(() => setToastMessage(""), 2500);
+    return () => clearTimeout(timeout);
+  }, [toastMessage]);
+
+  const showToast = (message) => {
+    setToastMessage(message);
+  };
+
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+
+    if (!response.ok) {
+      showToast("Logout failed. Please try again.");
+      return;
+    }
+
+    setCurrentUser(null);
+    showToast("Logout successful.");
+
+    onLogout?.();
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("auth-changed"));
+    }
+
     router.refresh();
-    router.push("/");
   };
 
   const navLinks = [
@@ -59,8 +89,7 @@ export default function LandingNavbar({ user }) {
               key={link.href}
               href={link.href}
               variants={linkVariants}
-              initial="initial"
-              whileHover="hover"
+             
               className="text-slate-600 font-medium transition-colors duration-200"
             >
               {link.label}
@@ -70,11 +99,11 @@ export default function LandingNavbar({ user }) {
 
         {/* Auth Buttons */}
         <div className="hidden items-center gap-3 sm:flex">
-          {user ? (
+          {currentUser ? (
             <>
               <div className="hidden text-right lg:block">
-                <p className="text-sm font-semibold text-slate-900">{user.name}</p>
-                <p className="text-xs text-slate-500">{user.isAdmin ? "Admin" : "Student"}</p>
+                <p className="text-sm font-semibold text-slate-900">{currentUser.name}</p>
+                <p className="text-xs text-slate-500">{currentUser.isAdmin ? "Admin" : "Student"}</p>
               </div>
               <Link
                 href="/dashboard"
@@ -141,7 +170,7 @@ export default function LandingNavbar({ user }) {
             </motion.a>
           ))}
           <div className="border-t border-slate-200 my-4 pt-4 space-y-2">
-            {user ? (
+            {currentUser ? (
               <>
                 <Link
                   href="/dashboard"
@@ -177,6 +206,17 @@ export default function LandingNavbar({ user }) {
           </div>
         </div>
       </motion.div>
+
+      {toastMessage && (
+        <motion.div
+          initial={{ opacity: 0, y: -10, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -10, scale: 0.98 }}
+          className="fixed right-4 top-4 z-60 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 shadow-lg"
+        >
+          {toastMessage}
+        </motion.div>
+      )}
     </motion.header>
   );
 }

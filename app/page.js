@@ -75,11 +75,11 @@ export default function Home() {
     loadHomeData();
   }, []);
 
-  const featuredCourses = courses.slice(0, 4);
+  const featuredCourses = courses;
 
   return (
     <main className="min-h-screen bg-white">
-      <LandingNavbar user={user} />
+      <LandingNavbar user={user} onLogout={() => setUser(null)} />
 
       <section className="bg-linear-to-br from-indigo-50 via-white to-purple-50 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -148,7 +148,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.4 }}
-            className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row"
+            className="mt-8 gap-10 md:gap-5 flex flex-col items-center justify-center sm:flex-row"
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link

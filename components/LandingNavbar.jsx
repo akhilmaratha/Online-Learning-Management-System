@@ -72,32 +72,28 @@ export default function LandingNavbar({ user, onLogout }) {
       className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md"
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        {/* Logo */}
         <motion.div
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
-          <Link href="/" className="text-2xl font-bold bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hover:opacity-80 transition">
+          <Link href="/" className="text-2xl font-bold text-slate-900 transition hover:text-blue-700">
             College LMS
           </Link>
         </motion.div>
 
-        {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 sm:flex">
           {navLinks.map((link) => (
             <motion.a
               key={link.href}
               href={link.href}
               variants={linkVariants}
-             
-              className="text-slate-600 font-medium transition-colors duration-200"
+              className="font-medium text-slate-600 transition-colors duration-200 hover:text-blue-700"
             >
               {link.label}
             </motion.a>
           ))}
         </div>
 
-        {/* Auth Buttons */}
         <div className="hidden items-center gap-3 sm:flex">
           {currentUser ? (
             <>
@@ -107,7 +103,7 @@ export default function LandingNavbar({ user, onLogout }) {
               </div>
               <Link
                 href="/dashboard"
-                className="rounded-lg border-2 border-slate-300 px-5 py-2 font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+                className="rounded-lg border border-slate-300 px-5 py-2 font-semibold text-slate-700 transition-all hover:border-blue-500 hover:text-blue-700"
               >
                 Dashboard
               </Link>
@@ -123,13 +119,13 @@ export default function LandingNavbar({ user, onLogout }) {
             <>
               <Link
                 href="/login"
-                className="rounded-lg border-2 border-slate-300 px-6 py-2 font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+                className="rounded-lg border border-slate-300 px-6 py-2 font-semibold text-slate-700 transition-all hover:border-blue-500 hover:text-blue-700"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-2 font-semibold text-white shadow-lg transition-all hover:shadow-xl"
+                className="rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg"
               >
                 Get Started
               </Link>
@@ -137,17 +133,15 @@ export default function LandingNavbar({ user, onLogout }) {
           )}
         </div>
 
-        {/* Mobile Menu Button */}
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="sm:hidden text-slate-900"
+          className="text-slate-900 sm:hidden"
         >
           {mobileOpen ? <X size={28} /> : <Menu size={28} />}
         </motion.button>
       </nav>
 
-      {/* Mobile Menu */}
       <motion.div
         initial={false}
         animate={mobileOpen ? "open" : "closed"}
@@ -156,7 +150,7 @@ export default function LandingNavbar({ user, onLogout }) {
           closed: { opacity: 0, height: 0 },
         }}
         transition={{ duration: 0.3 }}
-        className="overflow-hidden sm:hidden border-t border-slate-200 bg-white"
+        className="overflow-hidden border-t border-slate-200 bg-white sm:hidden"
       >
         <div className="space-y-2 px-4 py-4">
           {navLinks.map((link) => (
@@ -164,18 +158,18 @@ export default function LandingNavbar({ user, onLogout }) {
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="block rounded-lg px-4 py-2 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 font-medium transition"
+              className="block rounded-lg px-4 py-2 font-medium text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
             >
               {link.label}
             </motion.a>
           ))}
-          <div className="border-t border-slate-200 my-4 pt-4 space-y-2">
+          <div className="my-4 space-y-2 border-t border-slate-200 pt-4">
             {currentUser ? (
               <>
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg border-2 border-slate-300 px-4 py-2 text-center font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+                  className="block rounded-lg border border-slate-300 px-4 py-2 text-center font-semibold text-slate-700 transition-all hover:border-blue-500 hover:text-blue-700"
                 >
                   Dashboard
                 </Link>
@@ -191,13 +185,13 @@ export default function LandingNavbar({ user, onLogout }) {
               <>
                 <Link
                   href="/login"
-                  className="block rounded-lg border-2 border-slate-300 px-4 py-2 text-center font-semibold text-slate-700 transition-all hover:border-indigo-600 hover:text-indigo-600"
+                  className="block rounded-lg border border-slate-300 px-4 py-2 text-center font-semibold text-slate-700 transition-all hover:border-blue-500 hover:text-blue-700"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="block rounded-lg bg-linear-to-r from-indigo-600 to-purple-600 px-4 py-2 text-center font-semibold text-white"
+                  className="block rounded-lg bg-blue-600 px-4 py-2 text-center font-semibold text-white"
                 >
                   Get Started
                 </Link>

@@ -48,6 +48,13 @@ const features = [
   },
 ];
 
+const stats = [
+  { value: "10K+", label: "Students" },
+  { value: "250+", label: "Courses" },
+  { value: "98%", label: "Satisfaction" },
+  { value: "24/7", label: "Support" },
+];
+
 export default function Home() {
   const [user, setUser] = useState(null);
   const [courses, setCourses] = useState([]);
@@ -81,7 +88,7 @@ export default function Home() {
     <main className="min-h-screen bg-white">
       <LandingNavbar user={user} onLogout={() => setUser(null)} />
 
-      <section className="bg-linear-to-br from-indigo-50 via-white to-purple-50 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <section className="bg-linear-to-br from-slate-50 via-white to-blue-50 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -96,8 +103,8 @@ export default function Home() {
                 transition={{ delay: 0.1, duration: 0.4 }}
                 className="inline-block"
               >
-                <span className="inline-block rounded-full bg-indigo-100 px-4 py-2 text-sm font-semibold text-indigo-700">
-                  ✨ Welcome to College LMS
+                <span className="inline-block rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm">
+                  Welcome to College LMS
                 </span>
               </motion.div>
 
@@ -109,7 +116,7 @@ export default function Home() {
               >
                 Learn, Grow, and
                 <br />
-                <span className="bg-linear-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                <span className="bg-linear-to-r from-blue-700 to-slate-900 bg-clip-text text-transparent">
                   Succeed Together
                 </span>
               </motion.h1>
@@ -133,6 +140,15 @@ export default function Home() {
                   Signed in as {user.name}
                 </motion.div>
               )}
+
+              <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 pt-2 sm:grid-cols-4">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white/80 px-4 py-4 shadow-sm backdrop-blur">
+                    <div className="text-2xl font-bold text-slate-900 sm:text-3xl">{stat.value}</div>
+                    <div className="mt-1 text-sm font-medium text-slate-500">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.div>
 
@@ -148,12 +164,12 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.4 }}
-            className="mt-8 gap-10 md:gap-5 flex flex-col items-center justify-center sm:flex-row"
+            className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5"
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 href="/register"
-                className="rounded-xl bg-linear-to-r from-indigo-600 to-purple-600 px-8 py-4 font-bold text-white shadow-lg transition-all hover:shadow-xl"
+                className="rounded-xl bg-blue-600 px-8 py-4 font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg"
               >
                 Start Learning Now
               </Link>
@@ -161,7 +177,7 @@ export default function Home() {
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 href="/courses"
-                className="rounded-xl border-2 border-indigo-600 px-8 py-4 font-bold text-indigo-600 transition-all hover:bg-indigo-50"
+                className="rounded-xl border border-slate-300 px-8 py-4 font-bold text-slate-700 transition-all hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
               >
                 Explore Courses
               </Link>
@@ -170,7 +186,7 @@ export default function Home() {
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Link
                   href="/admin/create-course"
-                  className="rounded-xl border-2 border-slate-900 px-8 py-4 font-bold text-slate-900 transition-all hover:bg-slate-900 hover:text-white"
+                  className="rounded-xl border border-slate-900 px-8 py-4 font-bold text-slate-900 transition-all hover:bg-slate-900 hover:text-white"
                 >
                   Create Course
                 </Link>
@@ -265,14 +281,14 @@ export default function Home() {
                 <motion.div
                   key={idx}
                   variants={itemVariants}
-                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-md"
+                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
                 >
                   <motion.div
-                    whileHover={{ scale: 1.1, rotate: 10 }}
+                    whileHover={{ scale: 1.05 }}
                     transition={{ type: "spring", stiffness: 300 }}
-                    className="mb-4 inline-block rounded-lg bg-indigo-100 p-3"
+                    className="mb-4 inline-block rounded-lg bg-blue-50 p-3"
                   >
-                    <IconComponent size={24} className="text-indigo-600" />
+                    <IconComponent size={24} className="text-blue-600" />
                   </motion.div>
                   <h3 className="mb-2 text-lg font-semibold text-slate-900">{feature.title}</h3>
                   <p className="text-slate-600">{feature.description}</p>
@@ -290,14 +306,14 @@ export default function Home() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="rounded-2xl bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-12 text-center text-white shadow-2xl sm:px-12 sm:py-16"
+            className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm sm:px-12 sm:py-16"
           >
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               viewport={{ once: true }}
-              className="mb-4 text-3xl font-bold sm:text-4xl"
+              className="mb-4 text-3xl font-bold text-slate-900 sm:text-4xl"
             >
               Ready to Transform Your Learning?
             </motion.h2>
@@ -306,14 +322,14 @@ export default function Home() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               viewport={{ once: true }}
-              className="mx-auto mb-8 max-w-2xl text-lg text-indigo-100"
+              className="mx-auto mb-8 max-w-2xl text-lg text-slate-600"
             >
               Join thousands of students already learning on College LMS. Start your journey today!
             </motion.p>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 href="/register"
-                className="inline-block rounded-xl bg-white px-8 py-4 font-bold text-indigo-600 shadow-lg transition-all hover:shadow-xl"
+                className="inline-block rounded-xl bg-blue-600 px-8 py-4 font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg"
               >
                 Get Started Free
               </Link>

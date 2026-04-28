@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin,  Twitter, Linkedin, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
 
 const footerVariants = {
   initial: { opacity: 0, y: 20 },
@@ -69,7 +69,7 @@ export default function Footer() {
       initial="initial"
       whileInView="animate"
       viewport={{ once: true }}
-      className="bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 text-white py-12 sm:py-16 mt-20"
+      className="mt-20 border-t border-slate-200 bg-slate-50 py-12 text-slate-900 sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -77,28 +77,27 @@ export default function Footer() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
-          className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 mb-12"
+          className="mb-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {/* Brand Section */}
           <motion.div variants={staggerItem} className="space-y-4">
-            <h3 className="text-2xl font-bold bg-linear-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+            <h3 className="text-2xl font-bold text-slate-900">
               College LMS
             </h3>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <p className="text-sm leading-relaxed text-slate-600">
               Empowering students and educators with modern learning management
               technology.
             </p>
-            <div className="space-y-2 text-sm text-slate-400">
+            <div className="space-y-2 text-sm text-slate-600">
               <div className="flex items-center gap-2">
-                <MapPin size={16} className="text-indigo-400" />
+                <MapPin size={16} className="text-blue-600" />
                 <span>Education City, USA</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone size={16} className="text-indigo-400" />
+                <Phone size={16} className="text-blue-600" />
                 <span>+1 (555) 123-4567</span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail size={16} className="text-indigo-400" />
+                <Mail size={16} className="text-blue-600" />
                 <span>info@collegelms.edu</span>
               </div>
             </div>
@@ -107,7 +106,7 @@ export default function Footer() {
           {/* Footer Sections */}
           {footerSections.map((section, idx) => (
             <motion.div key={idx} variants={staggerItem} className="space-y-4">
-              <h4 className="font-semibold text-white text-sm uppercase tracking-wider">
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-900">
                 {section.title}
               </h4>
               <ul className="space-y-2">
@@ -115,7 +114,7 @@ export default function Footer() {
                   <li key={i}>
                     <Link
                       href={link.href}
-                      className="text-slate-400 text-sm transition-all duration-200 hover:text-indigo-400 hover:translate-x-1 inline-block"
+                      className="inline-block text-sm text-slate-600 transition-all duration-200 hover:translate-x-1 hover:text-blue-700"
                     >
                       {link.label}
                     </Link>
@@ -127,24 +126,22 @@ export default function Footer() {
         </motion.div>
 
         {/* Divider */}
-        <div className="border-t border-slate-700 mb-8" />
+        <div className="mb-8 border-t border-slate-200" />
 
-        {/* Bottom Section */}
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
-          className="flex flex-col sm:flex-row items-center justify-between gap-6"
+          className="flex flex-col items-center justify-between gap-6 sm:flex-row"
         >
           <motion.p
             variants={staggerItem}
-            className="text-slate-400 text-sm text-center sm:text-left"
+            className="text-center text-sm text-slate-600 sm:text-left"
           >
             &copy; 2024 College LMS. All rights reserved.
           </motion.p>
 
-          {/* Social Links */}
           <motion.div
             variants={staggerItem}
             className="flex items-center gap-4"
